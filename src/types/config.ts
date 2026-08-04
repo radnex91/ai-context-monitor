@@ -28,6 +28,7 @@ export interface ProvidersConfig {
   openai: { enabled: boolean };
   anthropic: { enabled: boolean };
   openrouter: { enabled: boolean };
+  opencode: { enabled: boolean };
 }
 
 export interface OllamaConfig {

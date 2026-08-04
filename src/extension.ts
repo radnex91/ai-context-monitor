@@ -24,6 +24,7 @@ import { OllamaProvider } from './providers/ollama/ollama-provider';
 import { OpenAiProvider } from './providers/openai/openai-provider';
 import { AnthropicProvider } from './providers/anthropic/anthropic-provider';
 import { OpenRouterProvider } from './providers/openrouter/openrouter-provider';
+import { OpenCodeProvider } from './providers/opencode/opencode-provider';
 
 export function activate(context: vscode.ExtensionContext): void {
   const settings = Settings.getInstance();
@@ -131,6 +132,10 @@ function registerProviders(
 ): void {
   const config = settings.providers;
 
+  // opencode est prioritaire : sessions réelles (modèle + tokens) dans sa base SQLite.
+  if (config.opencode.enabled) {
+    providers.register(new OpenCodeProvider());
+  }
   if (config.cline.enabled) {
     providers.register(new ClineProvider(tokenCounter));
   }

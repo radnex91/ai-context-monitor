@@ -67,6 +67,7 @@ export class Settings {
       openai: { enabled: read('openai') },
       anthropic: { enabled: read('anthropic') },
       openrouter: { enabled: read('openrouter') },
+      opencode: { enabled: read('opencode') },
     };
   }
 

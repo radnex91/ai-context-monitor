@@ -27,6 +27,7 @@
     "roo",
     "ollama",
     "mcp",
+    "opencode",
     "monitor"
   ],
   "main": "./out/extension.js",
@@ -212,6 +213,11 @@
           "type": "boolean",
           "default": false,
           "description": "Surveiller OpenRouter."
+        },
+        "aiContextMonitor.providers.opencode.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Surveiller opencode (sessions, modèle et tokens)."
         },
         "aiContextMonitor.ollama.baseUrl": {
           "type": "string",
