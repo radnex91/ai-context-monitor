@@ -1,0 +1,374 @@
+{
+  "name": "ai-context-monitor",
+  "displayName": "AI Context Monitor",
+  "description": "Surveillance en temps réel de la consommation du contexte des assistants IA (Cline, Claude Code, Continue, Roo Code, Ollama) : tokens, RAM, VRAM, alertes et auto-compaction.",
+  "version": "0.1.0",
+  "publisher": "radnex",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "context",
+    "tokens",
+    "cline",
+    "claude",
+    "continue",
+    "roo",
+    "ollama",
+    "mcp",
+    "monitor"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "ai-context-monitor.openDashboard",
+        "title": "AI Context Monitor : ouvrir le Dashboard",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "ai-context-monitor.refresh",
+        "title": "AI Context Monitor : actualiser les métriques",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "ai-context-monitor.compact",
+        "title": "AI Context Monitor : compacter le contexte",
+        "icon": "$(compress)"
+      },
+      {
+        "command": "ai-context-monitor.summarize",
+        "title": "AI Context Monitor : résumer le contexte",
+        "icon": "$(summary)"
+      },
+      {
+        "command": "ai-context-monitor.block",
+        "title": "AI Context Monitor : bloquer les envois",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "ai-context-monitor.unblock",
+        "title": "AI Context Monitor : débloquer les envois",
+        "icon": "$(debug-start)"
+      },
+      {
+        "command": "ai-context-monitor.checkpoint",
+        "title": "AI Context Monitor : créer un checkpoint",
+        "icon": "$(save)"
+      },
+      {
+        "command": "ai-context-monitor.restoreCheckpoint",
+        "title": "AI Context Monitor : restaurer un checkpoint",
+        "icon": "$(history)"
+      },
+      {
+        "command": "ai-context-monitor.openHistory",
+        "title": "AI Context Monitor : ouvrir l'historique",
+        "icon": "$(history)"
+      },
+      {
+        "command": "ai-context-monitor.exportReport",
+        "title": "AI Context Monitor : exporter le rapport",
+        "icon": "$(export)"
+      },
+      {
+        "command": "ai-context-monitor.clearHistory",
+        "title": "AI Context Monitor : effacer l'historique",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "ai-context-monitor.toggleStatusBar",
+        "title": "AI Context Monitor : afficher/masquer la Status Bar",
+        "icon": "$(eye)"
+      }
+    ],
+    "configuration": {
+      "title": "AI Context Monitor",
+      "properties": {
+        "aiContextMonitor.polling.intervalMs": {
+          "type": "number",
+          "default": 2000,
+          "minimum": 250,
+          "description": "Intervalle de rafraîchissement des métriques (ms)."
+        },
+        "aiContextMonitor.statusBar.show": {
+          "type": "boolean",
+          "default": true,
+          "description": "Afficher la jauge de contexte dans la Status Bar."
+        },
+        "aiContextMonitor.statusBar.showTokens": {
+          "type": "boolean",
+          "default": false,
+          "description": "Afficher le détail tokens (ex: 106k / 131k) dans la Status Bar."
+        },
+        "aiContextMonitor.alerts.infoThreshold": {
+          "type": "number",
+          "default": 75,
+          "minimum": 1,
+          "maximum": 99,
+          "description": "Seuil d'alerte informative (%)."
+        },
+        "aiContextMonitor.alerts.warningThreshold": {
+          "type": "number",
+          "default": 85,
+          "minimum": 1,
+          "maximum": 99,
+          "description": "Seuil d'alerte orange (%)."
+        },
+        "aiContextMonitor.alerts.criticalThreshold": {
+          "type": "number",
+          "default": 95,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Seuil d'alerte rouge (%)."
+        },
+        "aiContextMonitor.alerts.notifications": {
+          "type": "boolean",
+          "default": true,
+          "description": "Afficher les notifications discrètes."
+        },
+        "aiContextMonitor.alerts.autoBlockAt100": {
+          "type": "boolean",
+          "default": true,
+          "description": "Bloquer automatiquement les envois à 100% de contexte."
+        },
+        "aiContextMonitor.autoCompact.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Activer le moteur d'auto-compaction intelligent."
+        },
+        "aiContextMonitor.autoCompact.threshold": {
+          "type": "number",
+          "default": 85,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Seuil de déclenchement de l'auto-compaction (%)."
+        },
+        "aiContextMonitor.autoCompact.summarize": {
+          "type": "boolean",
+          "default": true,
+          "description": "Résumer automatiquement le contexte avant compaction."
+        },
+        "aiContextMonitor.autoCompact.checkpoint": {
+          "type": "boolean",
+          "default": true,
+          "description": "Créer un checkpoint avant compaction."
+        },
+        "aiContextMonitor.autoCompact.maxTokens": {
+          "type": "number",
+          "default": 0,
+          "description": "Taille max du contexte (0 = désactivé)."
+        },
+        "aiContextMonitor.providers.cline.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Surveiller Cline."
+        },
+        "aiContextMonitor.providers.claude.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Surveiller Claude Code."
+        },
+        "aiContextMonitor.providers.continue.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Surveiller Continue."
+        },
+        "aiContextMonitor.providers.roo.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Surveiller Roo Code."
+        },
+        "aiContextMonitor.providers.ollama.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Surveiller Ollama (détection auto du modèle chargé)."
+        },
+        "aiContextMonitor.providers.openai.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Surveiller OpenAI."
+        },
+        "aiContextMonitor.providers.anthropic.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Surveiller Anthropic."
+        },
+        "aiContextMonitor.providers.openrouter.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Surveiller OpenRouter."
+        },
+        "aiContextMonitor.ollama.baseUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:11434",
+          "description": "URL de base du serveur Ollama."
+        },
+        "aiContextMonitor.ollama.keepAlive": {
+          "type": "string",
+          "default": "5m",
+          "description": "Keep-alive demandé lors du chargement d'un modèle Ollama."
+        },
+        "aiContextMonitor.tokenEstimation.charsPerToken": {
+          "type": "number",
+          "default": 4,
+          "minimum": 1,
+          "description": "Caractères estimés par token pour les heuristiques."
+        },
+        "aiContextMonitor.mcp.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Détecter et utiliser un serveur MCP AI Context Monitor."
+        },
+        "aiContextMonitor.mcp.serverCommand": {
+          "type": "string",
+          "default": "",
+          "description": "Commande de lancement du serveur MCP (vide = auto-détection)."
+        },
+        "aiContextMonitor.rag.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Activer le suivi RAG."
+        },
+        "aiContextMonitor.rag.endpoint": {
+          "type": "string",
+          "default": "",
+          "description": "Endpoint RAG (URL)."
+        },
+        "aiContextMonitor.rag.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Clé API RAG."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "ai-context-monitor",
+          "title": "AI Context Monitor",
+          "icon": "resources/icons/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "ai-context-monitor": [
+        {
+          "id": "ai-context-monitor.treeView",
+          "name": "Surveillance",
+          "icon": "resources/icons/treeview.svg",
+          "contextualTitle": "AI Context Monitor"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "ai-context-monitor.refresh",
+          "when": "view == ai-context-monitor.treeView",
+          "group": "navigation"
+        },
+        {
+          "command": "ai-context-monitor.openDashboard",
+          "when": "view == ai-context-monitor.treeView",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "ai-context-monitor.compact",
+          "when": "view == ai-context-monitor.treeView",
+          "group": "ai-context-monitor@1"
+        },
+        {
+          "command": "ai-context-monitor.summarize",
+          "when": "view == ai-context-monitor.treeView",
+          "group": "ai-context-monitor@2"
+        },
+        {
+          "command": "ai-context-monitor.checkpoint",
+          "when": "view == ai-context-monitor.treeView",
+          "group": "ai-context-monitor@3"
+        },
+        {
+          "command": "ai-context-monitor.restoreCheckpoint",
+          "when": "view == ai-context-monitor.treeView",
+          "group": "ai-context-monitor@4"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "ai-context-monitor.openDashboard"
+        },
+        {
+          "command": "ai-context-monitor.refresh"
+        },
+        {
+          "command": "ai-context-monitor.compact"
+        },
+        {
+          "command": "ai-context-monitor.summarize"
+        },
+        {
+          "command": "ai-context-monitor.block"
+        },
+        {
+          "command": "ai-context-monitor.unblock"
+        },
+        {
+          "command": "ai-context-monitor.checkpoint"
+        },
+        {
+          "command": "ai-context-monitor.restoreCheckpoint"
+        },
+        {
+          "command": "ai-context-monitor.openHistory"
+        },
+        {
+          "command": "ai-context-monitor.exportReport"
+        },
+        {
+          "command": "ai-context-monitor.clearHistory"
+        },
+        {
+          "command": "ai-context-monitor.toggleStatusBar"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.ts\" \"src/**/*.json\" \"media/**/*.{css,html,js}\"",
+    "format:check": "prettier --check \"src/**/*.ts\"",
+    "pretest": "npm run compile",
+    "test": "node ./out/test/runTest.js",
+    "test:unit": "npm run compile && mocha --require ts-node/register \"src/test/unit/**/*.test.ts\"",
+    "package": "npm run compile && npx vsce package"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.5.0",
+    "@types/mocha": "^10.0.6",
+    "@types/node": "20.x",
+    "@types/vscode": "^1.90.0",
+    "@vscode/test-electron": "^2.4.1",
+    "@vscode/vsce": "^2.29.0",
+    "eslint": "^9.5.0",
+    "mocha": "^10.4.0",
+    "prettier": "^3.3.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.5.2",
+    "typescript-eslint": "^8.0.0"
+  }
+}
