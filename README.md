@@ -1,5 +1,7 @@
 # AI Context Monitor
 
+[![CI](https://github.com/radnex91/ai-context-monitor/actions/workflows/ci.yml/badge.svg)](https://github.com/radnex91/ai-context-monitor/actions/workflows/ci.yml)
+
 Surveillance en temps réel de la consommation du contexte des assistants IA dans VS Code : tokens, modèle actif, RAM/VRAM, alertes, auto-compaction et historique.
 
 > **Version actuelle : 0.1.0** — voir [CHANGELOG.md](CHANGELOG.md)

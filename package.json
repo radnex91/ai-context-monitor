@@ -5,6 +5,10 @@
   "version": "0.1.0",
   "publisher": "radnex",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/radnex91/ai-context-monitor"
+  },
   "engines": {
     "vscode": "^1.90.0"
   },
